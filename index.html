@@ -1,0 +1,1455 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Korean Name Card</title>
+<style>
+/*
+  Design concept (own-look):
+  Three ideas considered:
+    1) A neon purple Seoul photo-booth kiosk with black curtains.
+    2) A deep indigo wooden calligraphy desk with slate inkstone.
+    3) A warm Seoul stationery name-card & red-ink seal (도장) booth
+       with soft card stock tints (peach, sage, sky, lavender, amber),
+       vermilion red stamp ink, and Bori crew cutouts.
+  Chosen: #3 — the warm Korean name-card & red seal booth.
+  Ground: #F8F1E7 (warm rice-paper studio) in light mode, #1C1816 in dark mode.
+  Centerpiece: the live physical 4:5 name card itself, stamped with a tilted
+  vermilion 도장 (seal) and a matching Bori character (Bori/Ssal/Kong/Bam/Gam).
+*/
+
+:root {
+  --bg: #F8F1E7;
+  --surface: #FFFDF9;
+  --surface-2: #F1E8DA;
+  --ink: #241E1A;
+  --muted: #6E6259;
+  --line: rgba(36, 30, 26, 0.12);
+  --seal: #C93A2B;
+  --seal-soft: rgba(201, 58, 43, 0.10);
+  --accent: #B86B2B;
+  --accent-ink: #FFFFFF;
+  --shadow: 0 18px 42px rgba(64, 42, 24, 0.12), 0 3px 10px rgba(64, 42, 24, 0.06);
+  --card-radius: 28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1C1816;
+    --surface: #28221F;
+    --surface-2: #342C28;
+    --ink: #F8F1E7;
+    --muted: #C2B5AA;
+    --line: rgba(248, 241, 231, 0.14);
+    --seal: #E05546;
+    --seal-soft: rgba(224, 85, 70, 0.16);
+    --accent: #E0914C;
+    --accent-ink: #1C1816;
+    --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--seal);
+  color: #FFFDF9;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-5deg);
+  box-shadow: 0 4px 12px rgba(201, 58, 43, 0.28);
+  flex-shrink: 0;
+}
+
+.title-block h1 {
+  margin: 0;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.title-block p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.lang-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lang-btn:active { transform: scale(0.96); }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  body { padding: 28px 24px 48px; }
+  .grid {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 28px;
+  }
+  .controls { order: 1; }
+  .preview-col { order: 2; position: sticky; top: 24px; }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(64, 42, 24, 0.05);
+}
+
+.field {
+  margin-bottom: 18px;
+}
+.field:last-child { margin-bottom: 0; }
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.label span.hint {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.text-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.text-input:focus {
+  border-color: var(--seal);
+}
+
+.vibe-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 420px) {
+  .vibe-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.vibe-btn {
+  min-height: 76px;
+  padding: 8px 4px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.vibe-btn img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.vibe-btn[aria-pressed="true"] {
+  border-color: var(--seal);
+  background: var(--seal-soft);
+  box-shadow: 0 0 0 1px var(--seal) inset;
+}
+.vibe-btn:active { transform: scale(0.95); }
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.seg.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seg-btn {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+.seg-btn:active { transform: scale(0.96); }
+
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.btn-primary {
+  background: var(--seal);
+  color: #FFFDF9;
+  box-shadow: 0 8px 20px rgba(201, 58, 43, 0.25);
+}
+
+/* Live physical name card */
+.card-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.name-card {
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--card-radius);
+  padding: 24px 22px 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #241E1A;
+  box-shadow: var(--shadow);
+  border: 1.5px solid rgba(36, 30, 26, 0.08);
+  overflow: hidden;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.name-card::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border: 1.5px dashed rgba(36, 30, 26, 0.18);
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+.name-card.pop {
+  animation: stampPop 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes stampPop {
+  0% { transform: scale(0.96); }
+  55% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.card-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(36, 30, 26, 0.65);
+  text-transform: uppercase;
+}
+
+.seal-stamp {
+  width: 46px;
+  height: 46px;
+  border: 2.5px solid #C93A2B;
+  border-radius: 10px;
+  color: #C93A2B;
+  font-family: Hahmlet, serif;
+  font-weight: 800;
+  font-size: 22px;
+  display: grid;
+  place-items: center;
+  transform: rotate(9deg);
+  background: rgba(255, 250, 245, 0.65);
+  box-shadow: 0 2px 0 rgba(201, 58, 43, 0.12);
+}
+
+.seal-stamp.land {
+  animation: sealLand 0.36s cubic-bezier(0.22, 1.5, 0.36, 1);
+}
+@keyframes sealLand {
+  0% { transform: rotate(22deg) scale(1.55); opacity: 0; }
+  65% { transform: rotate(6deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(9deg) scale(1); opacity: 1; }
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 4px 8px;
+}
+
+.mascot-wrap {
+  height: 118px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+.mascot-badge {
+  width: 112px;
+  height: 112px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px rgba(36, 30, 26, 0.12), 0 0 0 1px rgba(36, 30, 26, 0.06);
+  display: grid;
+  place-items: center;
+}
+.mascot-wrap img {
+  max-height: 92px;
+  max-width: 92px;
+  object-fit: contain;
+}
+
+.owner-line {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(36, 30, 26, 0.65);
+  margin-bottom: 2px;
+}
+
+.hangul-name {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: clamp(44px, 11vw, 58px);
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  color: #241E1A;
+  margin: 4px 0 4px;
+}
+.hangul-name.classic {
+  font-family: Hahmlet, serif;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.roman-name {
+  font-size: 19px;
+  font-weight: 800;
+  color: #C93A2B;
+  margin-bottom: 10px;
+}
+
+.meaning-box {
+  background: rgba(255, 253, 249, 0.72);
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(36, 30, 26, 0.08);
+  text-align: left;
+}
+
+.meaning-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  color: #241E1A;
+}
+.meaning-row + .meaning-row {
+  margin-top: 4px;
+}
+.syl-pill {
+  font-weight: 800;
+  color: #C93A2B;
+  min-width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.card-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(36, 30, 26, 0.6);
+  padding-top: 6px;
+  border-top: 1px solid rgba(36, 30, 26, 0.12);
+}
+
+/* Bori Books round seal watermark — bottom-right, mirrors the 1080×1350 export:
+   width 212/1080 (19.63%), center (900, 1204), tilt +4° */
+.card-stamp {
+  position: absolute;
+  right: 6.85%;
+  bottom: 2.96%;
+  width: 19.63%;
+  height: auto;
+  transform: rotate(4deg);
+  transform-origin: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  z-index: 2;
+  display: block;
+}
+
+.download-row {
+  width: 100%;
+  max-width: 400px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dl-link {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.12s ease;
+}
+.dl-link:active { transform: scale(0.97); }
+.dl-save {
+  background: var(--seal);
+  color: #FFFDF9;
+  box-shadow: 0 8px 18px rgba(201, 58, 43, 0.24);
+}
+.dl-keep {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.toast {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--seal);
+  min-height: 20px;
+  text-align: center;
+}
+
+.saved-section {
+  margin-top: 22px;
+}
+.saved-section h2 {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+.saved-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.saved-chip {
+  min-height: 58px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+}
+.saved-chip:active { transform: scale(0.97); }
+.saved-chip strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.saved-chip small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.saved-del {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: none;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.funnel {
+  margin-top: 26px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.funnel h2 {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+.funnel p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.funnel-links {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 680px) {
+  .funnel-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.funnel-a {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.funnel-a small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.empty-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Theme palettes — tuned so every character pops clearly against the card */
+.theme-sunny  { background: linear-gradient(155deg, #E8F4FF 0%, #C7E2FA 100%); }
+.theme-calm   { background: linear-gradient(155deg, #E6F3EE 0%, #C4E2D7 100%); }
+.theme-bold   { background: linear-gradient(155deg, #FCEFE3 0%, #F6D8BE 100%); }
+.theme-dreamy { background: linear-gradient(155deg, #F3EDFA 0%, #DECFF2 100%); }
+.theme-sweet  { background: linear-gradient(155deg, #FDECEF 0%, #F8CFD7 100%); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand-mark">
+      <div class="brand-dot" aria-hidden="true">보</div>
+      <div class="title-block">
+        <h1 id="uiTitle">My Korean Name Card</h1>
+        <p id="uiSubtitle">by BoriBooks · Korean Culture &amp; Learning Studio</p>
+      </div>
+    </div>
+    <button type="button" class="lang-btn" id="langBtn" aria-label="Switch language">한국어</button>
+  </header>
+
+  <main class="grid">
+    <section class="preview-col card-stage" aria-label="Name card preview">
+      <div class="name-card theme-sunny" id="nameCard">
+        <div class="card-head">
+          <span class="card-tag" id="cardTag">BORIBOOKS · KOREAN NAME</span>
+          <div class="seal-stamp" id="sealStamp">하</div>
+        </div>
+        <div class="card-body">
+          <div class="mascot-wrap">
+            <div class="mascot-badge">
+              <img id="mascotImg" src="assets/bori.png" alt="Bori character">
+            </div>
+          </div>
+          <div class="owner-line" id="ownerLine">For Alex</div>
+          <div class="hangul-name" id="hangulName">하늘</div>
+          <div class="roman-name" id="romanName">Ha-neul</div>
+          <div class="meaning-box" id="meaningBox"></div>
+        </div>
+        <div class="card-foot">
+          <span id="crewBadge">Bori · Sunny</span>
+        </div>
+        <img class="card-stamp" id="cardStamp" src="assets/bori-books-stamp.png" alt="" aria-hidden="true" draggable="false">
+      </div>
+
+      <div class="download-row">
+        <a id="savePngBtn" class="dl-link dl-save" download="my-korean-name-boribooks.png" href="#">
+          <span id="uiSavePng">Save Card PNG</span>
+        </a>
+        <button type="button" id="bookmarkBtn" class="dl-link dl-keep">
+          <span id="uiKeep">Keep Name</span>
+        </button>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="controls">
+      <div class="panel">
+        <div class="field">
+          <label class="label" for="nameInput">
+            <span id="uiNameLabel">Your name</span>
+            <span class="hint" id="uiNameHint">English or Korean</span>
+          </label>
+          <input class="text-input" id="nameInput" type="text" maxlength="24" placeholder="e.g. Sarah, Alex, Jamie" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <div class="label">
+            <span id="uiVibeLabel">Pick your vibe</span>
+            <span class="hint" id="uiVibeHint">Matches your Bori crew friend</span>
+          </div>
+          <div class="vibe-grid" id="vibeGrid"></div>
+        </div>
+
+        <div class="field">
+          <div class="label">
+            <span id="uiToneLabel">Style</span>
+          </div>
+          <div class="seg" id="toneSeg"></div>
+        </div>
+
+        <div class="field">
+          <div class="label">
+            <span id="uiFontLabel">Card lettering</span>
+          </div>
+          <div class="seg two" id="fontSeg"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="shuffleBtn">
+            <span id="uiShuffle">Try another</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="stampBtn">
+            <span id="uiStamp">Stamp My Card</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="saved-section">
+        <h2 id="uiSavedTitle">Saved Cards</h2>
+        <div class="saved-list" id="savedList"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="funnel">
+    <h2 id="uiFunnelTitle">Want to learn to write your Korean name?</h2>
+    <p id="uiFunnelSub">Created by a certified Korean language teacher &amp; multicultural education specialist.</p>
+    <div class="funnel-links">
+      <a class="funnel-a" href="https://www.amazon.com/dp/B0HXMQWTZN" target="_blank" rel="noopener">
+        <span>Everyday Korean Vol. 1: Hello, Hangul!</span>
+        <small id="uiF1">Amazon · Read &amp; write Hangul from scratch ($12.99)</small>
+      </a>
+      <a class="funnel-a" href="https://www.amazon.com/dp/B0HY2NTFJX" target="_blank" rel="noopener">
+        <span>Everyday Korean Vol. 2: Travel Korean</span>
+        <small id="uiF2">Amazon · Real-life Korean phrases for travel</small>
+      </a>
+      <a class="funnel-a" href="https://boribooksstudio.etsy.com" target="_blank" rel="noopener">
+        <span>BoriBooksStudio on Etsy</span>
+        <small id="uiF3">Etsy · Seollal, Kimjang &amp; Korean culture printables</small>
+      </a>
+      <a class="funnel-a" href="https://bmr1689bot.github.io/everyday-korean-vol2-audio/" target="_blank" rel="noopener">
+        <span>Vol. 2 Travel Korean Audio</span>
+        <small id="uiF4">Free real-life Korean dialogue player</small>
+      </a>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var VIBES = [
+    { id: "sunny",  en: "Sunny",  ko: "햇살", crewEn: "Bori", crewKo: "보리", img: "assets/bori.png", theme: "theme-sunny",  bg1: "#E8F4FF", bg2: "#C7E2FA" },
+    { id: "calm",   en: "Calm",   ko: "차분", crewEn: "Ssal", crewKo: "쌀",   img: "assets/ssal.png", theme: "theme-calm",   bg1: "#E6F3EE", bg2: "#C4E2D7" },
+    { id: "bold",   en: "Bold",   ko: "씩씩", crewEn: "Kong", crewKo: "콩",   img: "assets/kong.png", theme: "theme-bold",   bg1: "#FCEFE3", bg2: "#F6D8BE" },
+    { id: "dreamy", en: "Dreamy", ko: "몽글", crewEn: "Bam",  crewKo: "밤",   img: "assets/bam.png",  theme: "theme-dreamy", bg1: "#F3EDFA", bg2: "#DECFF2" },
+    { id: "sweet",  en: "Sweet",  ko: "다정", crewEn: "Gam",  crewKo: "감",   img: "assets/gam.png",  theme: "theme-sweet",  bg1: "#FDECEF", bg2: "#F8CFD7" }
+  ];
+
+  // Curated, authentic Korean given names with real syllable meanings
+  var NAMES = {
+    sunny: {
+      neutral: [
+        { k: "하늘", r: "Ha-neul", m1: ["하", "Sky & open horizon", "하늘·넓은 세상"], m2: ["늘", "Always bright & free", "늘·언제나 맑게"] },
+        { k: "해솔", r: "Hae-sol", m1: ["해", "Warm sunshine", "해·따뜻한 햇살"], m2: ["솔", "Evergreen pine tree", "솔·푸른 소나무"] },
+        { k: "온유", r: "On-yu",   m1: ["온", "Warm & wholehearted", "온·따뜻하고 온전함"], m2: ["유", "Gentle & kind", "유·부드럽고 다정함"] },
+        { k: "다온", r: "Da-on",   m1: ["다", "Every single thing", "다·모든 좋은 일"], m2: ["온", "Comes softly to you", "온·찾아오다"] }
+      ],
+      soft: [
+        { k: "햇살", r: "Haet-sal", m1: ["햇", "Morning sunbeam", "햇·아침 햇빛"], m2: ["살", "Glowing light rays", "살·빛나는 줄기"] },
+        { k: "아린", r: "A-rin",    m1: ["아", "Graceful & bright", "아·곱고 밝음"], m2: ["린", "Clear like a jewel", "린·맑은 보석빛"] },
+        { k: "나래", r: "Na-rae",   m1: ["나", "Soaring freely", "나·자유롭게"], m2: ["래", "Wings of joy", "래·기쁜 날개"] },
+        { k: "새봄", r: "Sae-bom",  m1: ["새", "Fresh & brand new", "새·새로운 시작"], m2: ["봄", "Warm spring day", "봄·따뜻한 봄날"] }
+      ],
+      strong: [
+        { k: "한결", r: "Han-gyeol", m1: ["한", "One & steady", "한·한결같이"], m2: ["결", "Pure grain & flow", "결·올곧은 결"] },
+        { k: "도윤", r: "Do-yun",    m1: ["도", "Bright path ahead", "도·올바른 길"], m2: ["윤", "Shining & smooth", "윤·빛나고 넉넉함"] },
+        { k: "태양", r: "Tae-yang",  m1: ["태", "Grand & open", "태·크고 늠름함"], m2: ["양", "Radiant sun", "양·빛나는 태양"] },
+        { k: "시우", r: "Si-woo",    m1: ["시", "Right moment", "시·알맞은 때"], m2: ["우", "Blessing & rain", "우·반가운 단비"] }
+      ]
+    },
+    calm: {
+      neutral: [
+        { k: "윤슬", r: "Yun-seul", m1: ["윤", "Sunlight shimmer", "윤·반짝이는 물결"], m2: ["슬", "Quiet ripple on water", "슬·잔잔한 결"] },
+        { k: "서율", r: "Seo-yul",  m1: ["서", "Good fortune", "서·좋은 징조"], m2: ["율", "Balanced rhythm", "율·고른 리듬"] },
+        { k: "이든", r: "I-deun",   m1: ["이", "Gentle wisdom", "이·맑은 지혜"], m2: ["든", "True & grounded", "든·어질고 믿음직함"] },
+        { k: "소담", r: "So-dam",   m1: ["소", "Warm & full", "소·풍성하고 아담함"], m2: ["담", "Clear & serene", "담·맑고 담백함"] }
+      ],
+      soft: [
+        { k: "수아", r: "Su-a",    m1: ["수", "Clear flowing water", "수·맑은 물결"], m2: ["아", "Graceful sprout", "아·곱고 우아함"] },
+        { k: "지유", r: "Ji-yu",   m1: ["지", "Calm wisdom", "지·고요한 지혜"], m2: ["유", "Soft kindness", "유·부드러운 마음"] },
+        { k: "서연", r: "Seo-yeon",m1: ["서", "Auspicious dawn", "서·상서로운 빛"], m2: ["연", "Lotus serenity", "연·단아한 연꽃"] },
+        { k: "하린", r: "Ha-rin",  m1: ["하", "Summer breeze", "하·맑은 여름"], m2: ["린", "Gentle glow", "린·은은한 빛"] }
+      ],
+      strong: [
+        { k: "민재", r: "Min-jae", m1: ["민", "Clear & thoughtful", "민·총명하고 차분함"], m2: ["재", "Steady talent", "재·든든한 재능"] },
+        { k: "준서", r: "Jun-seo", m1: ["준", "Refined & tall", "준·준수하고 맑음"], m2: ["서", "Calm order", "서·조화로운 차례"] },
+        { k: "현우", r: "Hyun-woo",m1: ["현", "Wise & kind", "현·어질고 밝음"], m2: ["우", "Wide sky", "우·넓은 우주"] },
+        { k: "정우", r: "Jung-woo",m1: ["정", "Right & still", "정·바르고 곧음"], m2: ["우", "Gentle shelter", "우·포근한 둥지"] }
+      ]
+    },
+    bold: {
+      neutral: [
+        { k: "바른", r: "Ba-reun", m1: ["바", "True compass", "바·올바른 방향"], m2: ["른", "Clear & upright", "른·곧고 당당함"] },
+        { k: "가온", r: "Ga-on",   m1: ["가", "Center of all", "가·세상의 중심"], m2: ["온", "Warm energy", "온·가득한 온기"] },
+        { k: "라온", r: "Ra-on",   m1: ["라", "Joyful spark", "라·즐거운 기운"], m2: ["온", "Full of life", "온·환하게 피어남"] },
+        { k: "마루", r: "Ma-ru",   m1: ["마", "Highest peak", "마·하늘에 닿은"], m2: ["루", "Proud crest", "루·우뚝 선 정상"] }
+      ],
+      soft: [
+        { k: "단아", r: "Dan-a",   m1: ["단", "Clear resolve", "단·단정한 심지"], m2: ["아", "Poised grace", "아·우아한 기품"] },
+        { k: "채원", r: "Chae-won",m1: ["채", "Vivid color", "채·선명한 빛깔"], m2: ["원", "Original spring", "원·맑은 근원"] },
+        { k: "유나", r: "Yu-na",   m1: ["유", "Supple strength", "유·유연한 힘"], m2: ["나", "Boldly myself", "나·당당한 나"] },
+        { k: "세아", r: "Se-a",    m1: ["세", "Wide world", "세·넓은 세상"], m2: ["아", "Bright spirit", "아·빛나는 마음"] }
+      ],
+      strong: [
+        { k: "건우", r: "Geon-woo",m1: ["건", "Strong & upright", "건·건강하고 힘참"], m2: ["우", "Great universe", "우·큰 세상"] },
+        { k: "지호", r: "Ji-ho",   m1: ["지", "Sharp mind", "지·빛나는 지혜"], m2: ["호", "Fearless tiger", "호·씩씩한 기상"] },
+        { k: "찬율", r: "Chan-yul",m1: ["찬", "Full & radiant", "찬·가득 찬 빛"], m2: ["율", "Bold rhythm", "율·당찬 박자"] },
+        { k: "우진", r: "Woo-jin", m1: ["우", "Vast horizon", "우·넓은 지평선"], m2: ["진", "Step forward", "진·힘찬 전진"] }
+      ]
+    },
+    dreamy: {
+      neutral: [
+        { k: "달빛", r: "Dal-bit", m1: ["달", "Gentle moon", "달·고요한 달"], m2: ["빛", "Silver glow", "빛·은은한 빛"] },
+        { k: "별하", r: "Byeol-ha",m1: ["별", "Evening star", "별·반짝이는 별"], m2: ["하", "High bright sky", "하·높은 하늘"] },
+        { k: "은하", r: "Eun-ha",  m1: ["은", "Silver mist", "은·은빛 물결"], m2: ["하", "Milky Way river", "하·별들의 강"] },
+        { k: "소율", r: "So-yul",  m1: ["소", "Soft whisper", "소·맑은 소리"], m2: ["율", "Dream melody", "율·아름다운 선율"] }
+      ],
+      soft: [
+        { k: "노을", r: "No-eul",  m1: ["노", "Warm sunset", "노·붉게 물든"], m2: ["을", "Evening glow", "을·저녁 하늘빛"] },
+        { k: "루아", r: "Ru-a",    m1: ["루", "Soft tower light", "루·은은한 빛"], m2: ["아", "Dreamy grace", "아·포근한 결"] },
+        { k: "시아", r: "Si-a",    m1: ["시", "Poetic moment", "시·한 편의 시"], m2: ["아", "Starry charm", "아·맑은 감성"] },
+        { k: "예린", r: "Ye-rin",  m1: ["예", "Art & beauty", "예·고운 예술"], m2: ["린", "Soft moonstone", "린·맑은 달빛"] }
+      ],
+      strong: [
+        { k: "은우", r: "Eun-woo", m1: ["은", "Silver glow", "은·맑은 은빛"], m2: ["우", "Night sky", "우·넓은 밤하늘"] },
+        { k: "도하", r: "Do-ha",   m1: ["도", "Way of stars", "도·별을 향한 길"], m2: ["하", "Calm river", "하·고요한 강물"] },
+        { k: "시헌", r: "Si-heon", m1: ["시", "Timeless verse", "시·아름다운 시"], m2: ["헌", "Clear honor", "헌·맑고 높은 뜻"] },
+        { k: "로운", r: "Ro-un",   m1: ["로", "Dewy path", "로·이슬 맺힌 길"], m2: ["운", "Drifting cloud", "운·자유로운 구름"] }
+      ]
+    },
+    sweet: {
+      neutral: [
+        { k: "다정", r: "Da-jeong",m1: ["다", "Plenty of love", "다·가득한 마음"], m2: ["정", "Warm affection", "정·따뜻한 정"] },
+        { k: "보람", r: "Bo-ram",  m1: ["보", "Precious treasure", "보·소중한 보석"], m2: ["람", "Sweet reward", "람·기쁜 열매"] },
+        { k: "사랑", r: "Sa-rang", m1: ["사", "True care", "사·진심 어린 마음"], m2: ["랑", "Pure love", "랑·변치 않는 사랑"] },
+        { k: "포근", r: "Po-geun", m1: ["포", "Warm embrace", "포·따뜻하게 감쌈"], m2: ["근", "Cozy comfort", "근·편안한 쉼"] }
+      ],
+      soft: [
+        { k: "봄이", r: "Bom-i",   m1: ["봄", "First spring", "봄·설레는 봄"], m2: ["이", "Sweet friend", "이·사랑스러운 사람"] },
+        { k: "다은", r: "Da-eun",  m1: ["다", "All things good", "다·온갖 좋은 것"], m2: ["은", "Silver kindness", "은·맑은 은혜"] },
+        { k: "서아", r: "Seo-a",   m1: ["서", "Warm smile", "서·좋은 기운"], m2: ["아", "Gentle bloom", "아·예쁜 꽃망울"] },
+        { k: "하은", r: "Ha-eun",  m1: ["하", "Bright summer", "하·맑은 햇빛"], m2: ["은", "Graceful gift", "은·따뜻한 선물"] }
+      ],
+      strong: [
+        { k: "온기", r: "On-gi",   m1: ["온", "Heart warmth", "온·따뜻한 온기"], m2: ["기", "Cheerful spirit", "기·기분 좋은 기운"] },
+        { k: "유찬", r: "Yu-chan", m1: ["유", "Kind & gentle", "유·다정한 성품"], m2: ["찬", "Glowing praise", "찬·빛나는 칭찬"] },
+        { k: "민호", r: "Min-ho",  m1: ["민", "Warm & bright", "민·맑고 다정함"], m2: ["호", "Lovely & good", "호·좋고 훌륭함"] },
+        { k: "선우", r: "Seon-woo",m1: ["선", "Kind heart", "선·착하고 선함"], m2: ["우", "True friend", "우·든든한 벗"] }
+      ]
+    }
+  };
+
+  var I18N = {
+    en: {
+      toggle: "한국어",
+      title: "My Korean Name Card",
+      subtitle: "by BoriBooks · Korean Culture & Learning Studio",
+      nameLabel: "Your name",
+      nameHint: "English or Korean",
+      placeholder: "e.g. Sarah, Alex, Jamie",
+      vibeLabel: "Pick your vibe",
+      vibeHint: "Matches your Bori crew friend",
+      toneLabel: "Style",
+      fontLabel: "Card lettering",
+      tones: [["neutral", "Unisex"], ["soft", "Soft"], ["strong", "Bold"]],
+      fonts: [["round", "Playful"], ["classic", "Classic"]],
+      shuffle: "Try another",
+      stamp: "Stamp My Card",
+      savePng: "Save Card PNG",
+      keep: "Keep Name",
+      savedTitle: "Saved Cards",
+      emptySaved: "Tap Keep Name to save favorites here.",
+      forPrefix: "For ",
+      forDefault: "Your Korean Name",
+      cardTag: "BORIBOOKS · KOREAN NAME",
+      funnelTitle: "Want to learn to write your Korean name?",
+      funnelSub: "Created by a certified Korean language teacher & multicultural education specialist.",
+      f1: "Amazon · Read & write Hangul from scratch ($12.99)",
+      f2: "Amazon · Real-life Korean phrases for travel",
+      f3: "Etsy · Seollal, Kimjang & Korean culture printables",
+      f4: "Free real-life Korean dialogue player",
+      toastKept: "Saved to your list!",
+      toastExists: "Already in your saved cards.",
+      toastStamped: "Stamped with a fresh match!",
+      toastPng: "Card PNG is ready!"
+    },
+    ko: {
+      toggle: "English",
+      title: "내 한국어 이름 카드",
+      subtitle: "BoriBooks · 한국 문화 & 한글 스튜디오",
+      nameLabel: "내 이름",
+      nameHint: "영어·한글 모두 OK",
+      placeholder: "예: Sarah, Alex, Jamie",
+      vibeLabel: "원하는 분위기",
+      vibeHint: "보리 크루 친구와 짝을 맞춰요",
+      toneLabel: "느낌",
+      fontLabel: "글씨체",
+      tones: [["neutral", "중성"], ["soft", "부드러움"], ["strong", "씩씩함"]],
+      fonts: [["round", "둥글둥글"], ["classic", "단정한 명조"]],
+      shuffle: "다른 이름",
+      stamp: "도장 꾹 찍기",
+      savePng: "카드 PNG 저장",
+      keep: "보관하기",
+      savedTitle: "보관한 이름 카드",
+      emptySaved: "보관하기를 누르면 여기에 모여요.",
+      forPrefix: "",
+      forDefault: "나만의 한국어 이름",
+      cardTag: "BORIBOOKS · KOREAN NAME",
+      funnelTitle: "내 한국어 이름, 직접 써 보고 싶다면?",
+      funnelSub: "한국어교원 자격·다문화교육 전공 선생님이 만든 BoriBooks 시리즈예요.",
+      f1: "Amazon · 기초부터 읽고 쓰는 한글 입문서 ($12.99)",
+      f2: "Amazon · 여행에서 바로 쓰는 한국어 회화",
+      f3: "Etsy · 설날·김장·전통놀이 프린터블 활동지",
+      f4: "무료 오디오 · 2권 여행 한국어 실제 대화",
+      toastKept: "보관함에 저장했어요!",
+      toastExists: "이미 보관함에 있는 이름이에요.",
+      toastStamped: "새 도장을 꾹 찍었어요!",
+      toastPng: "카드 이미지가 준비됐어요!"
+    }
+  };
+
+  // Key-by-key localStorage persistence (read once on load, write only on user action)
+  function getLS(key, fallback) {
+    try {
+      var v = localStorage.getItem(key);
+      return v !== null ? v : fallback;
+    } catch (e) { return fallback; }
+  }
+  function setLS(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch (e) {}
+  }
+
+  var state = {
+    lang: getLS("bkn_lang", "en"),
+    input: getLS("bkn_input", ""),
+    vibe: getLS("bkn_vibe", "sunny"),
+    tone: getLS("bkn_tone", "neutral"),
+    font: getLS("bkn_font", "round"),
+    offset: parseInt(getLS("bkn_offset", "0"), 10) || 0,
+    saved: []
+  };
+  try {
+    state.saved = JSON.parse(getLS("bkn_saved", "[]")) || [];
+  } catch (e) { state.saved = []; }
+
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+
+  function currentVibeObj() {
+    for (var i = 0; i < VIBES.length; i++) {
+      if (VIBES[i].id === state.vibe) return VIBES[i];
+    }
+    return VIBES[0];
+  }
+
+  function pickName() {
+    var pool = (NAMES[state.vibe] && NAMES[state.vibe][state.tone]) || NAMES.sunny.neutral;
+    var seed = (state.input.trim().toLowerCase() || "bori") + "|" + state.vibe + "|" + state.tone;
+    var idx = (hashStr(seed) + state.offset) % pool.length;
+    return pool[idx];
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.textContent = ""; }, 2200);
+  }
+
+  function buildControls() {
+    var t = I18N[state.lang];
+    document.getElementById("langBtn").textContent = t.toggle;
+    document.getElementById("uiTitle").textContent = t.title;
+    document.getElementById("uiSubtitle").textContent = t.subtitle;
+    document.getElementById("uiNameLabel").textContent = t.nameLabel;
+    document.getElementById("uiNameHint").textContent = t.nameHint;
+    document.getElementById("nameInput").placeholder = t.placeholder;
+    document.getElementById("uiVibeLabel").textContent = t.vibeLabel;
+    document.getElementById("uiVibeHint").textContent = t.vibeHint;
+    document.getElementById("uiToneLabel").textContent = t.toneLabel;
+    document.getElementById("uiFontLabel").textContent = t.fontLabel;
+    document.getElementById("uiShuffle").textContent = t.shuffle;
+    document.getElementById("uiStamp").textContent = t.stamp;
+    document.getElementById("uiSavePng").textContent = t.savePng;
+    document.getElementById("uiKeep").textContent = t.keep;
+    document.getElementById("uiSavedTitle").textContent = t.savedTitle;
+    document.getElementById("uiFunnelTitle").textContent = t.funnelTitle;
+    document.getElementById("uiFunnelSub").textContent = t.funnelSub;
+    document.getElementById("uiF1").textContent = t.f1;
+    document.getElementById("uiF2").textContent = t.f2;
+    document.getElementById("uiF3").textContent = t.f3;
+    document.getElementById("uiF4").textContent = t.f4;
+    document.getElementById("cardTag").textContent = t.cardTag;
+
+    var vibeGrid = document.getElementById("vibeGrid");
+    vibeGrid.innerHTML = "";
+    VIBES.forEach(function (v) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vibe-btn";
+      btn.setAttribute("aria-pressed", state.vibe === v.id ? "true" : "false");
+      var img = document.createElement("img");
+      img.src = v.img;
+      img.alt = state.lang === "ko" ? v.crewKo : v.crewEn;
+      var span = document.createElement("span");
+      span.textContent = state.lang === "ko" ? v.ko : v.en;
+      btn.appendChild(img);
+      btn.appendChild(span);
+      btn.addEventListener("click", function () {
+        state.vibe = v.id;
+        state.offset = 0;
+        setLS("bkn_vibe", state.vibe);
+        setLS("bkn_offset", "0");
+        buildControls();
+        renderCard(true);
+      });
+      vibeGrid.appendChild(btn);
+    });
+
+    var toneSeg = document.getElementById("toneSeg");
+    toneSeg.innerHTML = "";
+    t.tones.forEach(function (pair) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "seg-btn";
+      btn.textContent = pair[1];
+      btn.setAttribute("aria-pressed", state.tone === pair[0] ? "true" : "false");
+      btn.addEventListener("click", function () {
+        state.tone = pair[0];
+        state.offset = 0;
+        setLS("bkn_tone", state.tone);
+        setLS("bkn_offset", "0");
+        buildControls();
+        renderCard(true);
+      });
+      toneSeg.appendChild(btn);
+    });
+
+    var fontSeg = document.getElementById("fontSeg");
+    fontSeg.innerHTML = "";
+    t.fonts.forEach(function (pair) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "seg-btn";
+      btn.textContent = pair[1];
+      btn.setAttribute("aria-pressed", state.font === pair[0] ? "true" : "false");
+      btn.addEventListener("click", function () {
+        state.font = pair[0];
+        setLS("bkn_font", state.font);
+        buildControls();
+        renderCard(false);
+      });
+      fontSeg.appendChild(btn);
+    });
+  }
+
+  function renderSaved() {
+    var list = document.getElementById("savedList");
+    var t = I18N[state.lang];
+    list.innerHTML = "";
+    if (!state.saved.length) {
+      var p = document.createElement("p");
+      p.className = "empty-note";
+      p.textContent = t.emptySaved;
+      list.appendChild(p);
+      return;
+    }
+    state.saved.forEach(function (item, idx) {
+      var wrap = document.createElement("div");
+      wrap.className = "saved-chip";
+      wrap.setAttribute("role", "button");
+      wrap.tabIndex = 0;
+
+      var info = document.createElement("div");
+      var st = document.createElement("strong");
+      st.textContent = item.k;
+      var sm = document.createElement("small");
+      sm.textContent = item.r + (item.input ? " · " + item.input : "");
+      info.appendChild(st);
+      info.appendChild(sm);
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "saved-del";
+      del.setAttribute("aria-label", "Remove " + item.k);
+      del.textContent = "×";
+      del.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        state.saved.splice(idx, 1);
+        setLS("bkn_saved", JSON.stringify(state.saved));
+        renderSaved();
+      });
+
+      wrap.addEventListener("click", function () {
+        state.vibe = item.vibe;
+        state.tone = item.tone;
+        state.font = item.font || "round";
+        state.input = item.input || "";
+        state.offset = item.offset || 0;
+        document.getElementById("nameInput").value = state.input;
+        setLS("bkn_vibe", state.vibe);
+        setLS("bkn_tone", state.tone);
+        setLS("bkn_font", state.font);
+        setLS("bkn_input", state.input);
+        setLS("bkn_offset", String(state.offset));
+        buildControls();
+        renderCard(true);
+      });
+
+      wrap.appendChild(info);
+      wrap.appendChild(del);
+      list.appendChild(wrap);
+    });
+  }
+
+  function renderCard(animate) {
+    var t = I18N[state.lang];
+    var v = currentVibeObj();
+    var n = pickName();
+
+    var card = document.getElementById("nameCard");
+    card.className = "name-card " + v.theme;
+    var seal = document.getElementById("sealStamp");
+    seal.textContent = n.k.charAt(0);
+
+    var mascot = document.getElementById("mascotImg");
+    mascot.src = v.img;
+    mascot.alt = (state.lang === "ko" ? v.crewKo : v.crewEn) + " character";
+
+    var cleanInput = state.input.trim();
+    document.getElementById("ownerLine").textContent = cleanInput
+      ? (state.lang === "ko" ? cleanInput + "님의 한국어 이름" : t.forPrefix + cleanInput)
+      : t.forDefault;
+
+    var hn = document.getElementById("hangulName");
+    hn.textContent = n.k;
+    hn.className = "hangul-name" + (state.font === "classic" ? " classic" : "");
+    document.getElementById("romanName").textContent = n.r;
+
+    var box = document.getElementById("meaningBox");
+    box.innerHTML = "";
+    [n.m1, n.m2].forEach(function (m) {
+      var row = document.createElement("div");
+      row.className = "meaning-row";
+      var pill = document.createElement("span");
+      pill.className = "syl-pill";
+      pill.textContent = m[0];
+      var txt = document.createElement("span");
+      txt.textContent = state.lang === "ko" ? m[2] : m[1];
+      row.appendChild(pill);
+      row.appendChild(txt);
+      box.appendChild(row);
+    });
+
+    document.getElementById("crewBadge").textContent =
+      state.lang === "ko" ? v.crewKo + " · " + v.ko : v.crewEn + " · " + v.en;
+
+    if (animate) {
+      card.classList.remove("pop");
+      seal.classList.remove("land");
+      void card.offsetWidth;
+      card.classList.add("pop");
+      seal.classList.add("land");
+    }
+    updateDownloadLink(v, n);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  var imgCache = {};
+  function loadImg(src) {
+    return new Promise(function (resolve) {
+      if (imgCache[src]) { resolve(imgCache[src]); return; }
+      var im = new Image();
+      im.onload = function () { imgCache[src] = im; resolve(im); };
+      im.onerror = function () { resolve(null); };
+      im.src = src;
+    });
+  }
+
+  var renderToken = 0;
+  var STAMP_SRC = "assets/bori-books-stamp.png";
+  var STAMP_SIZE = 212;   // px on the 1080×1350 card
+  var STAMP_CX = 900;     // centre x
+  var STAMP_CY = 1204;    // centre y
+  var STAMP_DEG = 4;      // tilt
+  function updateDownloadLink(v, n) {
+    var token = ++renderToken;
+    Promise.all([loadImg(v.img), loadImg(STAMP_SRC)]).then(function (imgs) {
+      var im = imgs[0];
+      var stamp = imgs[1];
+      if (token !== renderToken) return;
+      var W = 1080, H = 1350;
+      var canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      var ctx = canvas.getContext("2d");
+
+      var grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, v.bg1);
+      grad.addColorStop(1, v.bg2);
+      roundRect(ctx, 0, 0, W, H, 64);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Inner dashed border
+      ctx.save();
+      ctx.strokeStyle = "rgba(36, 30, 26, 0.18)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([16, 14]);
+      roundRect(ctx, 42, 42, W - 84, H - 84, 48);
+      ctx.stroke();
+      ctx.restore();
+
+      // Header tag
+      ctx.fillStyle = "rgba(36, 30, 26, 0.62)";
+      ctx.font = "800 28px Pretendard, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("BORIBOOKS · KOREAN NAME", 88, 132);
+
+      // Seal stamp
+      ctx.save();
+      ctx.translate(W - 150, 142);
+      ctx.rotate(0.16);
+      roundRect(ctx, -56, -56, 112, 112, 22);
+      ctx.fillStyle = "rgba(255, 250, 245, 0.78)";
+      ctx.fill();
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = "#C93A2B";
+      ctx.stroke();
+      ctx.fillStyle = "#C93A2B";
+      ctx.font = "800 60px Hahmlet, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(n.k.charAt(0), 0, 4);
+      ctx.restore();
+
+      // Character studio badge + illustration
+      var cx = W / 2, cy = 372, br = 158;
+      ctx.save();
+      ctx.shadowColor = "rgba(36, 30, 26, 0.14)";
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      ctx.beginPath();
+      ctx.arc(cx, cy, br, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 253, 249, 0.94)";
+      ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, br, 0, Math.PI * 2);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(36, 30, 26, 0.06)";
+      ctx.stroke();
+
+      if (im) {
+        var maxW = 248, maxH = 248;
+        var ratio = Math.min(maxW / im.width, maxH / im.height);
+        var dw = im.width * ratio, dh = im.height * ratio;
+        ctx.drawImage(im, cx - dw / 2, cy - dh / 2, dw, dh);
+      }
+
+      // Owner line
+      var cleanInput = state.input.trim();
+      var ownerTxt = cleanInput
+        ? (state.lang === "ko" ? cleanInput + "님의 한국어 이름" : "For " + cleanInput)
+        : (state.lang === "ko" ? "나만의 한국어 이름" : "Your Korean Name");
+      ctx.fillStyle = "rgba(36, 30, 26, 0.65)";
+      ctx.font = "600 34px Pretendard, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(ownerTxt, W / 2, 608);
+
+      // Big Hangul name
+      ctx.fillStyle = "#241E1A";
+      ctx.font = state.font === "classic"
+        ? "800 176px Hahmlet, serif"
+        : "400 184px Jua, Pretendard, sans-serif";
+      ctx.fillText(n.k, W / 2, 800);
+
+      // Romanization
+      ctx.fillStyle = "#C93A2B";
+      ctx.font = "800 54px Pretendard, sans-serif";
+      ctx.fillText(n.r, W / 2, 886);
+
+      // Meaning box
+      roundRect(ctx, 108, 948, W - 216, 196, 34);
+      ctx.fillStyle = "rgba(255, 253, 249, 0.78)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(36, 30, 26, 0.08)";
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      [n.m1, n.m2].forEach(function (m, i) {
+        var yy = 1020 + i * 74;
+        ctx.fillStyle = "#C93A2B";
+        ctx.font = "800 40px Pretendard, sans-serif";
+        ctx.fillText(m[0], 156, yy);
+        ctx.fillStyle = "#241E1A";
+        ctx.font = "600 36px Pretendard, sans-serif";
+        ctx.fillText(state.lang === "ko" ? m[2] : m[1], 228, yy);
+      });
+
+      // Footer
+      ctx.strokeStyle = "rgba(36, 30, 26, 0.14)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(88, 1212);
+      ctx.lineTo(W - 88, 1212);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(36, 30, 26, 0.62)";
+      ctx.font = "700 28px Pretendard, sans-serif";
+      ctx.textAlign = "left";
+      var badge = state.lang === "ko" ? v.crewKo + " · " + v.ko : v.crewEn + " · " + v.en;
+      ctx.fillText(badge, 88, 1264);
+
+      // Bori Books round seal watermark — centre (900, 1204), width 212, tilt +4°
+      if (stamp) {
+        ctx.save();
+        ctx.translate(STAMP_CX, STAMP_CY);
+        ctx.rotate(STAMP_DEG * Math.PI / 180);
+        ctx.drawImage(stamp, -STAMP_SIZE / 2, -STAMP_SIZE / 2, STAMP_SIZE, STAMP_SIZE);
+        ctx.restore();
+      }
+
+      var a = document.getElementById("savePngBtn");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "korean-name-" + n.r.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-boribooks.png";
+    });
+  }
+
+  document.getElementById("nameInput").value = state.input;
+  document.getElementById("nameInput").addEventListener("input", function (e) {
+    state.input = e.target.value;
+    state.offset = 0;
+    setLS("bkn_input", state.input);
+    setLS("bkn_offset", "0");
+    renderCard(false);
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ko" : "en";
+    setLS("bkn_lang", state.lang);
+    buildControls();
+    renderCard(false);
+    renderSaved();
+  });
+
+  document.getElementById("shuffleBtn").addEventListener("click", function () {
+    state.offset += 1;
+    setLS("bkn_offset", String(state.offset));
+    renderCard(true);
+  });
+
+  document.getElementById("stampBtn").addEventListener("click", function () {
+    state.offset += 1;
+    setLS("bkn_offset", String(state.offset));
+    renderCard(true);
+    showToast(I18N[state.lang].toastStamped);
+  });
+
+  document.getElementById("bookmarkBtn").addEventListener("click", function () {
+    var n = pickName();
+    var exists = state.saved.some(function (x) {
+      return x.k === n.k && x.vibe === state.vibe && (x.input || "") === state.input.trim();
+    });
+    if (exists) {
+      showToast(I18N[state.lang].toastExists);
+      return;
+    }
+    state.saved.unshift({
+      k: n.k,
+      r: n.r,
+      vibe: state.vibe,
+      tone: state.tone,
+      font: state.font,
+      input: state.input.trim(),
+      offset: state.offset
+    });
+    if (state.saved.length > 12) state.saved = state.saved.slice(0, 12);
+    setLS("bkn_saved", JSON.stringify(state.saved));
+    renderSaved();
+    showToast(I18N[state.lang].toastKept);
+  });
+
+  document.getElementById("savePngBtn").addEventListener("click", function () {
+    showToast(I18N[state.lang].toastPng);
+  });
+
+  // Preload the stamp and crew art so the PNG export canvas is ready without a wait
+  loadImg(STAMP_SRC);
+  VIBES.forEach(function (v) { loadImg(v.img); });
+
+  buildControls();
+  renderCard(false);
+  renderSaved();
+})();
+</script>
+</body>
+</html>
